@@ -1,91 +1,118 @@
-# AI Agent Platform - Frontend & RAG Pipeline
+# AI Agent Platform
 
-This is the Frontend User Interface and RAG (Retrieval-Augmented Generation) Pipeline for the AI Agent Platform.
+A full-stack AI agent platform with ReAct runtime engine, RAG (Retrieval-Augmented Generation) capabilities, and a modern web interface. Build, configure, and deploy AI agents that can reason, use tools, and access knowledge bases through natural language.
 
-## Features
+## 🚀 Features
 
-### Frontend (Next.js 14)
-- ✅ Complete UI foundation with shadcn/ui components
-- ✅ Dashboard with sidebar navigation
-- ✅ Agent management (create, edit, delete, list)
-- ✅ Chat interface with streaming support (ready for Agent 2 integration)
-- ✅ Document upload and management UI
-- ✅ Real-time status updates
+### Agent Runtime
+- **ReAct Loop**: Think → Act → Observe reasoning cycle
+- **Tool System**: Extensible tool registry with 8+ built-in tools
+- **Multi-Model Support**: Groq LLM models (Llama 3.3, Llama 3.1, Mixtral)
+- **Execution Tracing**: Full visibility into agent reasoning steps
+- **Token & Cost Tracking**: Monitor usage per execution
+
+### Built-in Tools
+- 🌐 **Web Search**: Search the web using Tavily API
+- 🧮 **Calculator**: Mathematical operations and calculations
+- 📚 **Knowledge Base**: RAG-powered document search
+- 💻 **Code Executor**: Execute Python/JavaScript code (E2B)
+- 📄 **File Operations**: Read and write files
+- 🔌 **API Caller**: Make REST API calls
+- 📦 **Artifacts**: Save generated content
 
 ### RAG Pipeline
-- ✅ Document ingestion (PDF, Markdown, Text, Code files)
-- ✅ Semantic chunking (512 tokens, 50 token overlap)
-- ✅ Embedding generation (OpenAI ada-002)
-- ✅ Vector storage with pgvector (DocumentChunks table)
-- ✅ Hybrid search (70% vector similarity + 30% keyword search)
-- ✅ Knowledge base service for Agent 2 integration
+- **Document Ingestion**: Support for PDF, Markdown, Text, and Code files
+- **Semantic Chunking**: Intelligent text splitting (512 tokens, 50 overlap)
+- **Vector Embeddings**: OpenAI ada-002 embeddings (1536 dimensions)
+- **Hybrid Search**: 70% vector similarity + 30% keyword matching
+- **Knowledge Base Integration**: Query uploaded documents in real-time
 
-## Tech Stack
+### User Interface
+- **Agent Management**: Create, configure, and manage AI agents
+- **Chat Interface**: Interactive chat with markdown rendering
+- **Document Management**: Upload and manage knowledge base documents
+- **Execution Traces**: View complete reasoning loops
+- **Real-time Updates**: Live status and progress tracking
 
-- **Frontend**: Next.js 14 (App Router), React, TypeScript, Tailwind CSS
-- **UI Components**: shadcn/ui (Radix UI)
-- **API**: tRPC for type-safe APIs
-- **Database**: PostgreSQL with pgvector (Prisma ORM)
-- **Embeddings**: OpenAI ada-002 (1536 dimensions)
-- **File Processing**: pdf-parse for PDF extraction
+## 🛠️ Tech Stack
 
-## Project Structure
+### Frontend
+- **Framework**: Next.js 14 (App Router)
+- **UI**: React, TypeScript, Tailwind CSS
+- **Components**: shadcn/ui (Radix UI primitives)
+- **State Management**: TanStack Query
+- **API Client**: tRPC for type-safe APIs
 
+### Backend
+- **API**: tRPC with Next.js API routes
+- **Database**: PostgreSQL with pgvector extension
+- **ORM**: Prisma
+- **Authentication**: NextAuth.js
+- **AI SDK**: Vercel AI SDK
+
+### AI & ML
+- **LLM**: Groq (Llama 3.3 70B, Llama 3.1 8B, Mixtral 8x7B)
+- **Embeddings**: OpenAI ada-002
+- **Vector Database**: pgvector
+- **Runtime**: Custom ReAct engine implementation
+
+## 📋 Prerequisites
+
+- **Node.js** 18+ and npm
+- **PostgreSQL** 14+ with pgvector extension
+- **API Keys**:
+  - Groq API key (for LLM)
+  - OpenAI API key (for embeddings)
+  - Tavily API key (for web search, optional)
+
+## 🚦 Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/yourusername/ai-agent-platform.git
+cd ai-agent-platform
 ```
-├── app/                      # Next.js App Router pages
-│   ├── agents/              # Agent management pages
-│   ├── chat/                # Chat interface pages
-│   ├── documents/           # Document management pages
-│   └── api/trpc/           # tRPC API endpoint
-├── components/              # React components
-│   ├── ui/                 # shadcn/ui components
-│   ├── layout/             # Layout components (sidebar, main layout)
-│   ├── agents/             # Agent-related components
-│   ├── chat/               # Chat components
-│   └── documents/          # Document components
-├── lib/                     # Utility libraries
-│   ├── rag/                # RAG pipeline implementation
-│   │   ├── chunking.ts     # Text chunking
-│   │   ├── embeddings.ts   # Embedding generation
-│   │   ├── ingestion.ts    # Document ingestion
-│   │   ├── retrieval.ts    # Hybrid search retrieval
-│   │   └── knowledge-base-service.ts  # Agent 2 integration
-│   ├── trpc/               # tRPC client setup
-│   └── db.ts               # Prisma client
-├── server/                  # Backend code
-│   └── api/
-│       ├── routers/        # tRPC routers
-│       │   ├── agent.ts    # Agent procedures
-│       │   ├── document.ts # Document procedures
-│       │   └── chat.ts     # Chat procedures
-│       ├── root.ts         # Main router
-│       └── trpc.ts         # tRPC setup
-└── prisma/                  # Database schema
-    └── schema.prisma        # Prisma schema with pgvector
-```
 
-## Getting Started
+### 2. Install Dependencies
 
-### Prerequisites
-
-- Node.js 18+ and npm
-- PostgreSQL database with pgvector extension
-- OpenAI API key
-
-### Installation
-
-1. Install dependencies:
 ```bash
 npm install
 ```
 
-2. Set up environment variables (create `.env` file):
+### 3. Environment Setup
+
+Create a `.env` file in the root directory:
+
 ```env
+# Database
 DATABASE_URL="postgresql://user:password@localhost:5432/ai_agent_platform"
+
+# NextAuth
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="your-secret-key-here"
+
+# AI Services
+GROQ_API_KEY="gsk_..."
 OPENAI_API_KEY="sk-..."
+
+# Optional: Web Search
+TAVILY_API_KEY="..."
+
+# Optional: Code Execution
+E2B_API_KEY="..."
 ```
 
-3. Set up database:
+### 4. Database Setup
+
+Ensure PostgreSQL has the `pgvector` extension:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+Then initialize the database:
+
 ```bash
 # Generate Prisma client
 npm run db:generate
@@ -94,136 +121,171 @@ npm run db:generate
 npm run db:push
 ```
 
-**Note**: The Prisma schema includes pgvector support. Ensure your PostgreSQL database has the `pgvector` extension installed:
+### 5. Run Development Server
 
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
-```
-
-4. Run the development server:
 ```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Database Schema
+## 📁 Project Structure
 
-The project uses Prisma with the following key tables:
-
-- **Users**: User accounts (Clerk integration ready)
-- **Agents**: AI agent configurations
-- **AgentTools**: Tool enablement per agent
-- **Documents**: Uploaded documents for knowledge base
-- **DocumentChunks**: Text chunks with pgvector embeddings
-- **ChatSessions**: Chat sessions with agents
-- **Messages**: Chat messages
-- **Executions**: Agent execution traces
-- **Artifacts**: Generated artifacts
-
-## RAG Pipeline
-
-### Document Upload Flow
-
-1. **Upload**: User uploads document via UI
-2. **Ingestion**: Extract text from file (PDF, Markdown, Text, Code)
-3. **Chunking**: Split text into semantic chunks (512 tokens, 50 overlap)
-4. **Embedding**: Generate embeddings using OpenAI ada-002
-5. **Storage**: Store chunks with embeddings in pgvector
-6. **Ready**: Document status updated to "ready"
-
-### Retrieval Flow
-
-1. **Query**: User/agent submits search query
-2. **Embedding**: Generate query embedding
-3. **Hybrid Search**:
-   - 70% vector similarity (cosine similarity)
-   - 30% keyword matching
-4. **Ranking**: Combine scores and return top 5 chunks
-5. **Context**: Chunks injected into agent prompt
-
-## Agent 2 Integration
-
-The RAG pipeline is integrated with Agent 2's knowledge base tool through the `KnowledgeBaseService` class:
-
-```typescript
-import { createKnowledgeBaseService } from "@/lib/rag/knowledge-base-service"
-
-// Create service instance
-const kbService = createKnowledgeBaseService()
-
-// Inject into Agent 2's KnowledgeBaseSearchTool
-const tool = new KnowledgeBaseSearchTool(kbService)
+```
+ai-agent-platform/
+├── app/                      # Next.js App Router
+│   ├── api/                  # API routes
+│   │   ├── auth/            # NextAuth authentication
+│   │   └── trpc/            # tRPC API endpoint
+│   ├── agents/              # Agent management pages
+│   ├── chat/                # Chat interface pages
+│   └── documents/           # Document management pages
+├── components/               # React components
+│   ├── ui/                  # shadcn/ui components
+│   ├── agents/              # Agent-related components
+│   ├── chat/                # Chat components
+│   └── layout/              # Layout components
+├── lib/                      # Core libraries
+│   ├── runtime/             # ReAct runtime engine
+│   ├── tools/               # Tool implementations
+│   ├── rag/                 # RAG pipeline
+│   ├── llm/                 # LLM client abstraction
+│   └── types/               # TypeScript types
+├── server/                   # Backend code
+│   └── api/                 # tRPC routers
+│       └── routers/         # API route handlers
+└── prisma/                   # Database schema
+    └── schema.prisma
 ```
 
-The service implements the `IKnowledgeBaseService` interface expected by Agent 2:
+## 🔧 Core Concepts
+
+### Agent Configuration
+
+Agents are configured with:
+- **System Prompt**: Defines agent behavior and capabilities
+- **Model**: Choose from Groq LLM models
+- **Tools**: Enable/disable specific tools
+- **Parameters**: Temperature, max tokens, etc.
+
+### ReAct Loop
+
+The ReAct (Reasoning and Acting) loop enables agents to:
+1. **Think**: Reason about the current situation
+2. **Act**: Use tools to gather information or perform actions
+3. **Observe**: Process tool results
+4. **Repeat**: Continue until the goal is achieved
+
+### Tool System
+
+Tools extend agent capabilities:
+- **Information Retrieval**: Web search, knowledge base search
+- **Computation**: Calculator, code execution
+- **I/O Operations**: File read/write, API calls
+- **Generation**: Create artifacts and save content
+
+### RAG Pipeline
+
+The RAG pipeline enables agents to access private knowledge:
+1. Upload documents (PDF, markdown, text, code)
+2. Documents are chunked and embedded
+3. Vectors stored in PostgreSQL with pgvector
+4. Agents query the knowledge base during execution
+5. Relevant chunks injected into agent context
+
+## 📊 Database Schema
+
+Key tables:
+- **Users**: User accounts and authentication
+- **Agents**: AI agent configurations
+- **AgentTools**: Tool enablement per agent
+- **Documents**: Uploaded knowledge base documents
+- **DocumentChunks**: Text chunks with vector embeddings
+- **ChatSessions**: Chat conversations with agents
+- **Messages**: Chat messages with tool call traces
+- **Executions**: Agent execution traces and metrics
+
+## 🎯 Usage Examples
+
+### Creating an Agent
 
 ```typescript
-interface IKnowledgeBaseService {
-  search(request: KnowledgeBaseSearchRequest): Promise<KnowledgeBaseSearchResult>
+// Agent with web search and calculator
+{
+  name: "Research Assistant",
+  systemPrompt: "You are a helpful research assistant...",
+  model: "llama-3.3-70b-versatile",
+  tools: ["web_search", "calculator", "create_artifact"],
+  temperature: 0.7,
+  maxTokens: 4096
 }
 ```
 
-## tRPC Procedures
+### Example Tasks
 
-### Agent Procedures
+- **Research**: "Research the latest AI trends and summarize top 5 findings"
+- **Calculations**: "Calculate compound interest on a $10K investment at 7% for 10 years"
+- **Analysis**: "Analyze the carbon footprint of data centers and calculate offset costs"
+- **Knowledge Base**: "Search my documents for information about X and summarize"
+
+## 🔐 Authentication
+
+The platform uses NextAuth.js for authentication with:
+- Email/password registration
+- Session management
+- Protected API routes
+- User-specific agent isolation
+
+## 🧪 Development
+
+```bash
+# Type checking
+npm run type-check
+
+# Linting
+npm run lint
+
+# Database migrations
+npm run db:migrate
+
+# Prisma Studio (database GUI)
+npm run db:studio
+```
+
+## 📝 API Reference
+
+### tRPC Procedures
+
+**Agents**
 - `agent.list` - List all user's agents
-- `agent.getById` - Get agent by ID
+- `agent.getById` - Get agent configuration
 - `agent.create` - Create new agent
 - `agent.update` - Update agent
 - `agent.delete` - Delete agent
+- `agent.execute` - Execute agent with ReAct loop
 
-### Document Procedures
-- `document.list` - List all documents
-- `document.getById` - Get document by ID
-- `document.upload` - Upload new document
+**Documents**
+- `document.list` - List documents
+- `document.upload` - Upload document for RAG
 - `document.delete` - Delete document
-- `document.chunks.retrieve` - Retrieve chunks (RAG search)
 
-### Chat Procedures
+**Chat**
 - `chat.listSessions` - List chat sessions
 - `chat.getSession` - Get session with messages
 - `chat.createSession` - Create new session
-- `chat.updateSessionTitle` - Update session title
-- `chat.deleteSession` - Delete session
-- `chat.addMessage` - Add message to session
+- `chat.addMessage` - Add message
 
-## Development Notes
+## 🤝 Contributing
 
-### pgvector Embeddings
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-The Prisma schema uses `Unsupported("vector(1536)")` for the embedding field since Prisma doesn't natively support pgvector yet. In production, you'll need to:
+## 📄 License
 
-1. Use raw SQL for embedding storage/retrieval, OR
-2. Store embeddings as JSON arrays and convert when needed
+MIT License - see LICENSE file for details
 
-The current implementation stores embeddings as JSON for MVP. For production, consider using raw SQL with pgvector operators (`<=>`, `<->`) for better performance.
+## 🙏 Acknowledgments
 
-### Streaming Chat
-
-The chat interface is ready for streaming but currently uses a placeholder. To integrate with Agent 2:
-
-1. Implement Server-Sent Events (SSE) endpoint
-2. Stream agent execution progress
-3. Update chat UI to handle streaming messages
-
-### File Storage
-
-Currently, files are processed in-memory. For production, consider:
-
-1. Upload to S3/R2 for storage
-2. Process asynchronously with job queue (BullMQ)
-3. Store file URLs in database
-
-## Next Steps
-
-1. **Agent 2 Integration**: Connect chat interface to Agent 2 execution engine
-2. **Streaming**: Implement real-time streaming for agent responses
-3. **Job Queue**: Move document processing to background jobs
-4. **pgvector Optimization**: Use raw SQL for efficient vector operations
-5. **Authentication**: Integrate Clerk for user authentication
-6. **Error Handling**: Add comprehensive error handling and retries
-
-## License
-
-MIT
+- Built with [Next.js](https://nextjs.org/)
+- UI components from [shadcn/ui](https://ui.shadcn.com/)
+- LLM powered by [Groq](https://groq.com/)
+- Vector embeddings by [OpenAI](https://openai.com/)

@@ -1,5 +1,9 @@
 /**
- * ReAct Runtime Engine
+ * Custom ReAct Runtime Engine (From Scratch)
+ * 
+ * This is a learning implementation built from scratch to understand how ReAct works.
+ * For production use, see lib/runtime/production/langchain-agent.ts
+ * 
  * Implements Think → Act → Observe loop for agent execution
  */
 
@@ -10,25 +14,23 @@ import { toolRegistry } from "@/lib/tools/registry";
 import { calculateCost } from "@/lib/types/agent";
 import * as crypto from "crypto";
 import { CoreMessage } from "ai";
+import type { IRuntimeEngine, RuntimeEngineConfig, ExecutionContext, RuntimeExecutionResult } from "../shared/interfaces";
 
 const MAX_ITERATIONS = 20;
 
-export interface ReActEngineConfig {
+export interface ReActEngineConfig extends RuntimeEngineConfig {
   maxIterations?: number;
   enableStreaming?: boolean;
-  onStep?: (step: ExecutionStep) => void; // Callback for step updates
-}
-
-export interface ReActExecutionResult {
-  trace: ExecutionTrace;
-  success: boolean;
-  error?: string;
+  onStep?: (step: ExecutionStep) => void;
 }
 
 /**
- * ReAct Runtime Engine
+ * Custom ReAct Runtime Engine (From Scratch)
+ * 
+ * This implementation is built from scratch for educational purposes.
+ * It demonstrates the core ReAct loop: Think → Act → Observe
  */
-export class ReActEngine {
+export class ReActEngine implements IRuntimeEngine {
   private config: ReActEngineConfig;
   private llmClient?: LLMClient;
 
@@ -42,8 +44,8 @@ export class ReActEngine {
   async execute(
     agentConfig: AgentConfig,
     userInput: string,
-    context: { userId: string; sessionId?: string }
-  ): Promise<ReActExecutionResult> {
+    context: ExecutionContext
+  ): Promise<RuntimeExecutionResult> {
     const executionId = crypto.randomUUID();
     const startTime = Date.now();
 

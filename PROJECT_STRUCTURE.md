@@ -28,8 +28,14 @@ ai-agent-platform/
 │   └── providers.tsx            # Context providers
 │
 ├── lib/                          # Shared utilities and libraries
-│   ├── runtime/                 # Agent runtime engine (ReAct loop)
-│   │   └── react-engine.ts
+│   ├── runtime/                 # Agent runtime engines
+│   │   ├── scratch/            # From-scratch implementations (learning)
+│   │   │   └── react-engine.ts
+│   │   ├── production/          # Production implementations
+│   │   │   └── langchain-agent.ts
+│   │   ├── shared/             # Common interfaces
+│   │   ├── factory.ts           # Factory for engine creation
+│   │   └── index.ts            # Main exports
 │   ├── tools/                   # Tool implementations
 │   │   ├── base-tool.ts
 │   │   ├── registry.ts

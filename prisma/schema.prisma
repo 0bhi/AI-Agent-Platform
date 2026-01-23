@@ -36,6 +36,7 @@ model User {
   agents        Agent[]
   chatSessions  ChatSession[]
   usageRecords  UsageRecord[]
+  workflows     Workflow[]
 
   @@index([email])
 }
@@ -83,22 +84,26 @@ model VerificationToken {
 
 // Agent model - user-created AI agents
 model Agent {
-  id           String   @id @default(cuid())
-  userId       String
-  name         String
-  systemPrompt String   @db.Text
-  model        String   // gpt-4o, claude-3-5-sonnet, gemini-pro, etc.
-  temperature  Float    @default(0.7)
-  maxTokens    Int      @default(2000)
-  isPublic     Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  systemPrompt  String   @db.Text
+  model         String   // gpt-4o, claude-3-5-sonnet, gemini-pro, etc.
+  temperature   Float    @default(0.7)
+  maxTokens     Int      @default(2000)
+  runtimeEngine String   @default("production") // "scratch" or "production"
+  isPublic      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   // Relations
   user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   agentTools    AgentTool[]
   documents     Document[]
   chatSessions  ChatSession[]
+  memories      AgentMemory[]
+  sourceRelationships AgentRelationship[] @relation("SourceAgent")
+  targetRelationships AgentRelationship[] @relation("TargetAgent")
 
   @@index([userId])
   @@index([isPublic])
@@ -262,4 +267,94 @@ model UsageRecord {
 
   @@unique([userId, date])
   @@index([userId, date])
+}
+
+// Workflows - LangGraph workflow definitions
+model Workflow {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  description   String?
+  graph         Json     // LangGraph state graph definition
+  version       Int      @default(1)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executions    WorkflowExecution[]
+  
+  @@index([userId])
+}
+
+// Workflow Executions
+model WorkflowExecution {
+  id            String   @id @default(cuid())
+  workflowId    String
+  status        String   // pending, running, completed, failed
+  input         Json?
+  output        Json?
+  steps         Json[]   // Execution steps from LangGraph
+  tokens        Int?
+  cost          Float?
+  duration      Int?
+  error         String?  @db.Text
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime @default(now())
+  
+  workflow      Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  
+  @@index([workflowId, status])
+}
+
+// Jobs (BullMQ) - Background job tracking
+model Job {
+  id            String   @id @default(cuid())
+  jobId         String   @unique // BullMQ job ID
+  type          String   // agent_execution, workflow, document_ingestion
+  status        String   // pending, active, completed, failed, delayed
+  priority      Int      @default(0)
+  data          Json?
+  result        Json?
+  error         String?  @db.Text
+  progress      Int?     @default(0)
+  attempts      Int      @default(0)
+  createdAt     DateTime @default(now())
+  startedAt     DateTime?
+  completedAt   DateTime?
+  
+  @@index([jobId, status])
+  @@index([type, status])
+}
+
+// Agent Relationships (for collaboration)
+model AgentRelationship {
+  id            String   @id @default(cuid())
+  sourceAgentId String
+  targetAgentId String
+  relationship  String   // delegates_to, collaborates_with, triggers
+  metadata      Json?
+  
+  sourceAgent   Agent    @relation("SourceAgent", fields: [sourceAgentId], references: [id], onDelete: Cascade)
+  targetAgent   Agent    @relation("TargetAgent", fields: [targetAgentId], references: [id], onDelete: Cascade)
+  
+  @@unique([sourceAgentId, targetAgentId, relationship])
+}
+
+// Agent Memory (semantic memory)
+model AgentMemory {
+  id            String   @id @default(cuid())
+  agentId       String
+  sessionId     String?
+  content       String   @db.Text
+  embedding     Unsupported("vector(1536)")
+  metadata      Json?
+  importance    Float?   // 0-1 score
+  accessedAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  
+  agent         Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  
+  @@index([agentId])
 }

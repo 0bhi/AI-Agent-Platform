@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { TRPCError } from "@trpc/server"
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc"
-import { ReActEngine } from "@/lib/runtime/react-engine"
+import { createRuntimeEngine, type RuntimeEngineType } from "@/lib/runtime"
 import type { AgentConfig } from "@/lib/types/agent"
 import { toolRegistry } from "@/lib/tools/registry"
 import { KnowledgeBaseSearchTool } from "@/lib/tools/knowledge-base-search"
@@ -29,6 +29,7 @@ function mapAgentToAgentConfig(agent: {
   model: string
   temperature: number
   maxTokens: number
+  runtimeEngine: string
   isPublic: boolean
   createdAt: Date
   updatedAt: Date
@@ -114,6 +115,7 @@ export const agentRouter = createTRPCRouter({
         model: z.enum(["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"]).default("llama-3.3-70b-versatile"),
         temperature: z.number().min(0).max(2).default(0.7),
         maxTokens: z.number().min(1).max(8192).default(4096),
+        runtimeEngine: z.enum(["scratch", "production"]).default("production"),
         tools: z.record(z.string(), z.boolean()).optional(),
         isPublic: z.boolean().default(false),
       })
@@ -149,6 +151,7 @@ export const agentRouter = createTRPCRouter({
         model: z.enum(["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"]).optional(),
         temperature: z.number().min(0).max(2).optional(),
         maxTokens: z.number().min(1).max(8192).optional(),
+        runtimeEngine: z.enum(["scratch", "production"]).optional(),
         tools: z.record(z.string(), z.boolean()).optional(),
         isPublic: z.boolean().optional(),
       })
@@ -274,14 +277,17 @@ export const agentRouter = createTRPCRouter({
           }
         }
 
-        // Create ReAct engine
-        const engine = new ReActEngine({
+        // Get runtime engine type from agent (defaults to "production")
+        const runtimeEngineType = (agent.runtimeEngine || "production") as RuntimeEngineType
+
+        // Create runtime engine using factory
+        const runtimeEngine = createRuntimeEngine(runtimeEngineType, {
           maxIterations: config?.maxIterations || 20,
           enableStreaming: config?.enableStreaming || false,
         })
 
         // Execute agent
-        const result = await engine.execute(agentConfig, userInput, {
+        const result = await runtimeEngine.execute(agentConfig, userInput, {
           userId: ctx.userId,
           sessionId: sessionId,
         })
